@@ -1,0 +1,11 @@
+{
+  "name": "mcvt-frontend-vendor",
+  "private": true,
+  "description": "Only used by scripts/pack.py to fetch and minify the browser libraries that get embedded in the binary.",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.3.0",
+    "lil-gui": "0.21.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

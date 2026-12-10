@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0c">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'">
+  <title>mask.mk</title>
+  <link rel="stylesheet" href="./theme.css">
+  <style>
+    @font-face { font-family: 'Departure Mono'; src: url('./assets/fonts/DepartureMono-Regular.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Monocraft'; src: url('./assets/fonts/Monocraft.woff2') format('woff2'); font-display: swap; }
+    :root { color-scheme: dark; --mono: 'Departure Mono', ui-monospace, Menlo, Consolas, monospace; --display: 'Monocraft', 'Departure Mono', ui-monospace, monospace; --shadow: 4px 4px 0 #000; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--txt); font: 13px/1.5 var(--mono); -webkit-text-size-adjust: 100%; }
+    body { min-height: 100dvh; padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; max-width: 520px; margin: 0 auto; }
+    body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+    body::before { background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.22) 3px, rgba(0,0,0,0) 4px); opacity: .5; }
+    body::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: .04; mix-blend-mode: screen; }
+    .brand { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+    .glitch { position: relative; z-index: 0; color: #fff; font-family: var(--display); font-size: 20px; letter-spacing: 1px; line-height: 1; }
+    .glitch::before, .glitch::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; }
+    .glitch::before { color: var(--blood); z-index: -2; animation: gr 5s infinite; } .glitch::after { color: var(--glitch-alt); z-index: -1; animation: gb 5s infinite; }
+    @keyframes gr { 0%,39%,45%,77%,83%,100% { transform: translate(0,0); } 40%,44%,78%,82% { transform: translate(-2px,-2px); } }
+    @keyframes gb { 0%,39%,45%,77%,83%,100% { transform: translate(0,0); } 40%,44%,78%,82% { transform: translate(2px,2px); } }
+    @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after { display: none; } }
+    .sub { color: var(--dim); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+    .panel { background: var(--panel); border: 2px solid var(--line); box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    h2 { margin: 0; font: 12px var(--display); letter-spacing: 1px; text-transform: uppercase; color: var(--txt); }
+    p { margin: 0; color: var(--dim); font-size: 11px; }
+    button { font: inherit; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--blood); background: transparent; border: 2px solid var(--blood); box-shadow: var(--shadow); padding: 14px 10px; cursor: pointer; border-radius: 0; touch-action: manipulation; }
+    button:active { transform: translate(4px,4px); box-shadow: none; } button.sec { color: var(--txt); border-color: var(--line); }
+    input { font: inherit; letter-spacing: 2px; background: var(--panel2); color: var(--txt); border: 2px solid var(--line); padding: 12px; width: 100%; border-radius: 0; }
+    input:focus { outline: none; border-color: var(--blood); } input.pin { text-transform: uppercase; letter-spacing: 4px; }
+    #err { display: none; border: 2px solid var(--blood); background: var(--panel); padding: 10px 12px; color: #ff5a4f; font-size: 11px; box-shadow: var(--shadow); }
+    .foot { color: var(--dim); font-size: 10px; text-align: center; margin-top: auto; padding-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="brand"><span class="glitch" data-text="mask.mk">mask.mk</span><span class="sub">by calamytryx</span></div>
+  <div id="err"></div>
+
+  <div class="panel">
+    <h2>Run on this phone</h2>
+    <p>The whole app, offline, using this phone's camera. No PC needed.</p>
+    <button id="go-standalone" type="button">Open standalone</button>
+  </div>
+
+  <div class="panel">
+    <h2>Pair with your PC · Wi-Fi</h2>
+    <p>Use this phone as the tracker for the PC app. On the PC press <b>Phone</b> and copy the address and PIN (or scan the QR code with this phone's camera and choose mask.mk).</p>
+    <input id="host" inputmode="decimal" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="PC address, e.g. 192.168.1.20">
+    <input id="pin" class="pin" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PIN">
+    <button id="go-wifi" type="button">Connect</button>
+  </div>
+
+  <div class="panel">
+    <h2>Pair with your PC · USB</h2>
+    <p>Android only. Plug in, enable USB debugging, and press <b>USB (Android)</b> in the PC app's Phone panel first. Then:</p>
+    <button id="go-usb" class="sec" type="button">Connect over USB</button>
+  </div>
+
+  <div class="foot" id="foot"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const B = window.AndroidBridge;
+    window.showError = (m) => { const e = $('err'); e.textContent = m; e.style.display = 'block'; };
+    const err = new URLSearchParams(location.search).get('err'); if (err) window.showError(err);
+    if (B) {
+      try { const s = JSON.parse(B.saved()); $('host').value = s.host || ''; $('pin').value = s.pin || ''; } catch (e) {}
+      $('foot').textContent = 'mask.mk ' + B.version();
+      $('go-standalone').onclick = () => B.standalone();
+      $('go-wifi').onclick = () => { $('err').style.display = 'none'; B.pairWifi($('host').value, $('pin').value); };
+      $('go-usb').onclick = () => B.pairUsb();
+    } else { window.showError('This page only works inside the mask.mk Android app.'); }
+  </script>
+</body>
+</html>
