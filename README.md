@@ -45,7 +45,7 @@ From the PC app's PHONE button: QR code + PIN (Wi-Fi) or one-click USB (Android,
 Tracking and the OBS stream keep running when the window is minimised or covered.
 
 ## Look
-Your calamytryx design system: theme.css tokens, pixel fonts (Departure Mono, Monocraft), hard-shadow panels, scanlines + grain
+Calamytryx design system: theme.css tokens, pixel fonts (Departure Mono, Monocraft), hard-shadow panels, scanlines + grain
 (control page only; the OBS overlay stays clean). Re-skin without rebuilding: put theme.css and/or assets/fonts/ in the data folder.
 
 ## Rename it again
