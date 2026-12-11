@@ -446,8 +446,11 @@ async fn api_background(State(app): State<App>, method: Method, headers: HeaderM
 }
 
 async fn config_js() -> Response {
-    // The app is offline: no cloud settings, so src/cloud.js never connects.
-    ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "no-store")], "export default {};\n")
+    // The app is offline: no cloud settings, so src/cloud.js never connects. The page shows the version.
+    (
+        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "no-store")],
+        format!("export default {{ version: \"{}\" }};\n", env!("CARGO_PKG_VERSION")),
+    )
         .into_response()
 }
 
@@ -556,9 +559,8 @@ async fn on_message(app: &App, id: u64, raw: &str) -> bool {
             if let Some(c) = app.clients.lock().unwrap().get_mut(&id) {
                 c.role = r;
             }
-            if r == Role::Overlay {
-                app.announce_overlays();
-            }
+            // Every hello, not just overlays': a control page that starts after OBS must still learn the overlay is there.
+            app.announce_overlays();
             app.announce_peers();
             true
         }

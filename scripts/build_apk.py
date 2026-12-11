@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 AND = ROOT / "android"
 B = AND / "build"
-VER, CODE = "1.2.0", "120"
+VER, CODE = "1.3.0", "130"
 # API 34 stubs (e.g. github.com/Sable/android-platforms) are needed for networkSecurityConfig / configChanges=density;
 # set ANDROID_JAR. The Debian android-23 jar is the fallback (then drop those two attributes).
 JAR = Path(os.environ.get("ANDROID_JAR", "/usr/lib/android-sdk/platforms/android-23/android.jar"))

@@ -46,13 +46,17 @@ html = html.replace("<head>", f"""<head>
   <link rel="apple-touch-icon" href="./icon-192.png">""", 1)
 html = html.replace("</body>", "  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));</script>\n</body>", 1)
 put("index.html", html)
-put("config.js", "export default {};\n")
+VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M).group(1)
+put("config.js", f'export default {{ version: "{VERSION}" }};\n')
 put("theme.css", (fe / "theme.css").read_text())
 put("app.css", relative((fe / "app.css").read_text()))
 for f in (fe / "assets/fonts").iterdir():
     put(f"assets/fonts/{f.name}", f.read_bytes())
-for f in (fe / "src").iterdir():
-    put(f"src/{f.name}", relative(f.read_text()) if f.suffix == ".js" else f.read_bytes())
+for f in (fe / "src").rglob("*"):
+    if f.is_file():
+        # module imports are relative to the module (src/), unlike fetch()/CSS urls, which are relative to the page
+        js = lambda t: relative(re.sub(r"""(['"`])/config\.js\1""", r"\1../config.js\1", t))
+        put(f"src/{f.relative_to(fe / 'src').as_posix()}", js(f.read_text()) if f.suffix == ".js" else f.read_bytes())
 
 tb = NM / "three/build"
 for n in ("three.module.js", "three.core.js"):

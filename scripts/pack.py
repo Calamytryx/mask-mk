@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 NM = ROOT / "node_modules"
 ESB = NM / ".bin" / "esbuild"
-COMPRESS = {".html", ".js", ".mjs", ".css", ".wasm", ".json", ".svg", ".txt"}
+COMPRESS = {".html", ".js", ".mjs", ".css", ".wasm", ".json", ".svg", ".txt", ".ttf"}
 
 def put(rel: str, data: bytes):
     dst = WEB / rel
@@ -42,8 +42,9 @@ for n in ("index.html", "phone.html", "theme.css", "app.css"):
     put(n, (ROOT / "frontend" / n).read_bytes())
 for f in (ROOT / "frontend/assets/fonts").iterdir():
     put(f"assets/fonts/{f.name}", f.read_bytes())
-for f in (ROOT / "frontend/src").iterdir():
-    put(f"src/{f.name}", f.read_bytes())
+for f in (ROOT / "frontend/src").rglob("*"):
+    if f.is_file():
+        put(f"src/{f.relative_to(ROOT / 'frontend/src').as_posix()}", f.read_bytes())
 
 # three.js: only the core module build + OrbitControls (webgpu/tsl/cjs builds are unused)
 tb = NM / "three/build"

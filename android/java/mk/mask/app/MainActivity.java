@@ -204,6 +204,7 @@ public class MainActivity extends Activity {
         MIME.put("png", "image/png");
         MIME.put("svg", "image/svg+xml");
         MIME.put("woff2", "font/woff2");
+        MIME.put("ttf", "font/ttf");
         MIME.put("task", "application/octet-stream");
     }
 
@@ -379,7 +380,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            return "1.2.0";
+            return "1.3.0";
         }
 
         /** {"host": "...", "pin": "..."} from the last successful pairing, for the form. */
